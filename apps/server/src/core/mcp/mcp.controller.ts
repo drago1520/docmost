@@ -65,7 +65,11 @@ export class McpController {
       sessionIdGenerator: undefined,
     });
     await this.mcpService
-      .createServer(req.headers.authorization)
+      .createServer({
+        authorization: req.headers.authorization,
+        'user-agent': req.headers['user-agent'],
+        'x-forwarded-for': req.ip,
+      })
       .connect(transport);
     const response = await transport.handleRequest(request);
 

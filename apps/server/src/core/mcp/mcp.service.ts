@@ -22,6 +22,9 @@ const headings = (node: any, out: any[] = []) => {
   return out;
 };
 
+const format = z.enum(['markdown', 'html', 'json']).default('markdown');
+const content = z.union([z.string(), z.record(z.string(), z.any())]);
+
 // Every tool is a thin wrapper over one REST endpoint. The call goes through
 // Fastify in-process, so the endpoint's guard, validation, OAuth scope and
 // audit logging apply exactly as they do for the web client.
@@ -66,10 +69,10 @@ const TOOLS = [
   },
   {
     name: 'read_page',
-    description: 'Read a page as markdown.',
-    input: z.object({ pageId: z.string() }),
+    description: 'Read a page as markdown (default), html or json.',
+    input: z.object({ pageId: z.string(), format }),
     path: '/api/pages/info',
-    body: (a: any) => ({ ...a, format: 'markdown' }),
+    body: (a: any) => a,
     pick: (d: any, _base?: string) => ({
       id: d.id,
       slugId: d.slugId,
@@ -99,29 +102,32 @@ const TOOLS = [
   },
   {
     name: 'create_page',
-    description: 'Create a page from markdown. Use list_spaces to get a spaceId.',
+    description:
+      'Create a page from markdown (default), html or json. Use list_spaces to get a spaceId.',
     input: z.object({
       spaceId: z.string(),
       title: z.string(),
-      content: z.string(),
+      content,
+      format,
       parentPageId: z.string().optional(),
     }),
     path: '/api/pages/create',
-    body: (a: any) => ({ ...a, format: 'markdown' }),
+    body: (a: any) => a,
     pick: (d: any, _base?: string) => ({ id: d.id, slugId: d.slugId, title: d.title }),
   },
   {
     name: 'update_page',
     description:
-      'Replace, append or prepend markdown content on a page, and/or rename it.',
+      'Replace, append or prepend content (markdown by default, html or json) on a page, and/or rename it.',
     input: z.object({
       pageId: z.string(),
-      content: z.string().optional(),
+      content: content.optional(),
+      format,
       operation: z.enum(['replace', 'append', 'prepend']).default('replace'),
       title: z.string().optional(),
     }),
     path: '/api/pages/update',
-    body: (a: any) => ({ ...a, format: 'markdown' }),
+    body: (a: any) => a,
     pick: (d: any, _base?: string) => ({ id: d.id, slugId: d.slugId, title: d.title }),
   },
 ];
@@ -133,7 +139,7 @@ export class McpService {
     private env: EnvironmentService,
   ) {}
 
-  createServer(authorization: string): McpServer {
+  createServer(headers: Record<string, string | undefined>): McpServer {
     const server = new McpServer({ name: 'docmost', version: '1.0.0' });
     const fastify = this.adapterHost.httpAdapter.getInstance<FastifyInstance>();
     const base = this.env.getAppUrl().replace(/\/$/, '');
@@ -146,7 +152,7 @@ export class McpService {
           const res = await fastify.inject({
             method: 'POST',
             url: tool.path,
-            headers: { authorization, 'content-type': 'application/json' },
+            headers: { ...headers, 'content-type': 'application/json' },
             payload: tool.body(args),
           });
           const json = res.json();
