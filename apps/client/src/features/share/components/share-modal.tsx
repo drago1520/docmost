@@ -1,3 +1,6 @@
+// UNUSED: nothing imports this component. The page header opens PageShareModal
+// (ee/page-permission), and its Publish tab (publish-tab.tsx) is the live share UI.
+// Kept on purpose, without deleting it, to avoid merge conflicts with upstream Docmost.
 import {
   ActionIcon,
   Anchor,

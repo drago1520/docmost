@@ -47,6 +47,8 @@ export function PublishTab({ pageId, readOnly, isRestricted, workspaceSharingDis
   const isDescendantShared = share && share.level > 0;
 
   const publicLink = `${getAppUrl()}/share/${share?.key}/p/${pageSlug}`;
+  // plain-HTML copy for crawlers that don't run JS (Zipchat), served by ShareHtmlController
+  const htmlLink = `${getAppUrl()}/api/share-html/p/${pageSlug}`;
 
   const [isPagePublic, setIsPagePublic] = useState<boolean>(false);
 
@@ -93,27 +95,28 @@ export function PublishTab({ pageId, readOnly, isRestricted, workspaceSharingDis
   };
 
   const shareLink = useMemo(
-    () => (
-      <Group my="sm" gap={4} wrap="nowrap">
-        <TextInput
-          variant="filled"
-          value={publicLink}
-          readOnly
-          rightSection={<CopyTextButton text={publicLink} />}
-          style={{ width: "100%" }}
-        />
-        <ActionIcon
-          component="a"
-          variant="default"
-          target="_blank"
-          href={publicLink}
-          size="sm"
-        >
-          <IconExternalLink size={16} />
-        </ActionIcon>
-      </Group>
-    ),
-    [publicLink],
+    () =>
+      [publicLink, htmlLink].map((link) => (
+        <Group key={link} my="sm" gap={4} wrap="nowrap">
+          <TextInput
+            variant="filled"
+            value={link}
+            readOnly
+            rightSection={<CopyTextButton text={link} />}
+            style={{ width: "100%" }}
+          />
+          <ActionIcon
+            component="a"
+            variant="default"
+            target="_blank"
+            href={link}
+            size="sm"
+          >
+            <IconExternalLink size={16} />
+          </ActionIcon>
+        </Group>
+      )),
+    [publicLink, htmlLink],
   );
 
   if (isCloud() && isTrial) {

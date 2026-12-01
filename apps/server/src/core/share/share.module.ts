@@ -3,11 +3,12 @@ import { ShareController } from './share.controller';
 import { ShareService } from './share.service';
 import { TokenModule } from '../auth/token.module';
 import { ShareSeoController } from './share-seo.controller';
+import { ShareHtmlController } from './share-html.controller';
 import { TransclusionModule } from '../page/transclusion/transclusion.module';
 
 @Module({
   imports: [TokenModule, TransclusionModule],
-  controllers: [ShareController, ShareSeoController],
+  controllers: [ShareController, ShareSeoController, ShareHtmlController],
   providers: [ShareService],
   exports: [ShareService],
 })
