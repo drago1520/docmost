@@ -37,7 +37,7 @@ export class ShareHtmlController {
 
     const title = htmlEscape(page.title ?? 'untitled');
     res.type('text/html').send(
-      `<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${title}</title></head>` +
+      `<!doctype html><html><head><meta charset="utf-8">${!share.searchIndexing ? '<meta name="robots" content="noindex" />' : ''}<title>${title}</title></head>` +
         `<body><h1>${title}</h1>${jsonToHtml(page.content)}${links ? `<ul>${links}</ul>` : ''}</body></html>`,
     );
   }
