@@ -2,7 +2,7 @@
 .env.dev
 .env.prod
 data
-# compiled output.
+# compiled output
 dist
 /node_modules
 
