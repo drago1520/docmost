@@ -310,6 +310,7 @@ export class PageController {
 
   @HttpCode(HttpStatus.OK)
   @Post('delete')
+  @OAuthScope('write')
   async delete(
     @Body() deletePageDto: DeletePageDto,
     @AuthUser() user: User,
