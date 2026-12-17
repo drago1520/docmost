@@ -10,10 +10,12 @@ export class MovePageDto {
   @IsString()
   pageId: string;
 
+  // Omitted: the page goes last under its parent (API/MCP callers can't make a key).
+  @IsOptional()
   @IsString()
   @MinLength(5)
   @MaxLength(12)
-  position: string;
+  position?: string;
 
   @IsOptional()
   @IsString()

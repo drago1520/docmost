@@ -1095,10 +1095,12 @@ export class PageService {
 
   async movePage(dto: MovePageDto, movedPage: Page) {
     // validate position value by attempting to generate a key
-    try {
-      generateJitteredKeyBetween(dto.position, null);
-    } catch (err) {
-      throw new BadRequestException('Invalid move position');
+    if (dto.position) {
+      try {
+        generateJitteredKeyBetween(dto.position, null);
+      } catch (err) {
+        throw new BadRequestException('Invalid move position');
+      }
     }
 
     if (dto.parentPageId && dto.parentPageId === dto.pageId) {
@@ -1151,7 +1153,13 @@ export class PageService {
 
       await this.pageRepo.updatePage(
         {
-          position: dto.position,
+          position:
+            dto.position ??
+            (await this.nextPagePosition(
+              currentPage.spaceId,
+              parentPageId === undefined ? currentPage.parentPageId : parentPageId,
+              trx,
+            )),
           parentPageId: parentPageId,
         },
         movedPage.id,

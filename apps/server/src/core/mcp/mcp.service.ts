@@ -142,6 +142,28 @@ const TOOLS = [
     body: (a: any) => a,
     pick: (_d: any, _base?: string) => 'Deleted.',
   },
+  {
+    name: 'move_page',
+    description:
+      'Move a page under another parent in the same space, or to the root when parentPageId is omitted. Without position it goes last among its new siblings.',
+    input: z.object({
+      pageId: z.string(),
+      parentPageId: z.string().optional(),
+      position: z.string().optional().describe('Fractional-index sort key from a sibling page; omit to put the page last.'),
+    }),
+    path: '/api/pages/move',
+    body: (a: any) => a,
+    pick: (_d: any, _base?: string) => 'Moved.',
+  },
+  {
+    name: 'move_page_to_space',
+    description:
+      'Move a page and its child pages to the root of another space. Use list_spaces for the spaceId.',
+    input: z.object({ pageId: z.string(), spaceId: z.string() }),
+    path: '/api/pages/move-to-space',
+    body: (a: any) => a,
+    pick: (_d: any, _base?: string) => 'Moved.',
+  },
 ];
 
 @Injectable()
