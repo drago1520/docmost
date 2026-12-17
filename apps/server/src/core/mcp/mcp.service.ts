@@ -130,6 +130,18 @@ const TOOLS = [
     body: (a: any) => a,
     pick: (d: any, _base?: string) => ({ id: d.id, slugId: d.slugId, title: d.title }),
   },
+  {
+    name: 'delete_page',
+    description:
+      'Move a page and its child pages to the space trash (restorable). permanentlyDelete=true erases it for good and needs space admin.',
+    input: z.object({
+      pageId: z.string(),
+      permanentlyDelete: z.boolean().default(false),
+    }),
+    path: '/api/pages/delete',
+    body: (a: any) => a,
+    pick: (_d: any, _base?: string) => 'Deleted.',
+  },
 ];
 
 @Injectable()
